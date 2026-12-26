@@ -86,11 +86,19 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({ popularMovies, popul
   // Determine what to show in the grid
   const displayMovies = useMemo(() => {
     if (chatResults && resultSource === 'chat') return chatResults
-    if (selectedMood && moodData?.results) return moodData.results
+    if (selectedMood) {
+      if (moodData?.results?.length) return moodData.results
+      const targetGenres = MOOD_GENRES[selectedMood] || []
+      return (popularMovies || []).filter((m) =>
+        m.genre_ids?.some((gid) => targetGenres.includes(gid))
+      )
+    }
     return popularMovies || []
   }, [chatResults, resultSource, selectedMood, moodData, popularMovies])
 
-  const isLoading = (selectedMood && moodLoading) || (popularLoading && resultSource === 'default')
+  const isLoading =
+    (selectedMood && moodLoading && displayMovies.length === 0) ||
+    (popularLoading && resultSource === 'default' && displayMovies.length === 0)
 
   // Dynamic heading
   const gridHeading = useMemo(() => {

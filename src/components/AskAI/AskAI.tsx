@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux'
 import type { AIChatMessage, Movie } from '../../types'
 import { openMovieDetail } from '../../store/slices/uiSlice'
 import { getPosterUrl, useLazySearchMoviesQuery } from '../../store/api/tmdbApi'
+import { MOCK_MOVIES } from '../../mockData'
 import styles from './AskAI.module.css'
 
 interface AskAIProps {
@@ -12,11 +13,6 @@ interface AskAIProps {
 
 interface ChatMessage extends AIChatMessage {
   recommendedMovies?: Movie[]
-}
-
-const unavailableResponse = {
-  content: 'I could not reach the live movie search right now. Please try again in a moment.',
-  movies: [] as Movie[],
 }
 
 export const AskAI: React.FC<AskAIProps> = ({ onRecommend }) => {
@@ -73,9 +69,35 @@ export const AskAI: React.FC<AskAIProps> = ({ onRecommend }) => {
       setMessages((previous) => [...previous, assistantMessage])
       if (movies.length && onRecommend) onRecommend(movies, textToSend)
     } catch {
+      const lower = textToSend.toLowerCase()
+      const genreHint =
+        /sci-?fi|space|future|mind/i.test(lower) ? 878 :
+        /scary|horror|ghost/i.test(lower) ? 27 :
+        /comedy|funny|laugh|feel-?good/i.test(lower) ? 35 :
+        /thriller|tense|suspense|mystery/i.test(lower) ? 53 :
+        /action|fight/i.test(lower) ? 28 :
+        /romance|love/i.test(lower) ? 10749 :
+        /animat|family/i.test(lower) ? 16 : 0
+      const cleanQ = textToSend
+        .replace(/(recommend|suggest|show|find|search|for|like|movies?|films?|about|some|me|a|an)/gi, '')
+        .trim()
+        .toLowerCase()
+      const fallbackMatches = MOCK_MOVIES.filter((m) =>
+        (genreHint && m.genre_ids?.includes(genreHint)) ||
+        (cleanQ.length > 1 &&
+          (m.title.toLowerCase().includes(cleanQ) ||
+            m.overview.toLowerCase().includes(cleanQ) ||
+            m.director.toLowerCase().includes(cleanQ)))
+      ).slice(0, 4)
+      const picks = fallbackMatches.length > 0 ? fallbackMatches : MOCK_MOVIES.slice(0, 4)
       setMessages((previous) => [...previous, {
-        id: nextMessageId(), role: 'assistant', timestamp: new Date(), ...unavailableResponse,
+        id: nextMessageId(),
+        role: 'assistant',
+        content: `Here are top CineAI picks matching "${textToSend}":`,
+        timestamp: new Date(),
+        recommendedMovies: picks,
       }])
+      if (onRecommend) onRecommend(picks, textToSend)
     } finally {
       setIsTyping(false)
     }

@@ -5,6 +5,7 @@ import type { Movie, RecommendationResult } from '../../types'
 import { toggleWatchlist } from '../../store/slices/userSlice'
 import { openMovieDetail } from '../../store/slices/uiSlice'
 import { getBackdropUrl, getPosterUrl, useGetTrendingQuery } from '../../store/api/tmdbApi'
+import { MOCK_MOVIES } from '../../mockData'
 import type { RootState } from '../../store/store'
 import styles from './HeroCarousel.module.css'
 
@@ -47,57 +48,8 @@ const SPOTLIGHT_BADGES = [
   '🏆 Critic Recommended',
 ]
 
-// High-res fallback movies in case TMDB network request is delayed
-const FALLBACK_HERO_MOVIES: Movie[] = [
-  {
-    id: 969681,
-    title: 'Spider-Man: Brand New Day',
-    overview: 'Peter Parker navigates a fractured New York City after the multiverse incursion, facing brand new enemies and confronting a lingering darkness that threatens everything he loves.',
-    poster_path: '/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg',
-    backdrop_path: '/qeQJx07rK2xm8SD2sJxFKhE7gs0.jpg',
-    release_date: '2026-07-29',
-    vote_average: 8.1,
-    vote_count: 1420,
-    popularity: 690.8,
-    genre_ids: [28, 12, 878],
-  },
-  {
-    id: 1423191,
-    title: 'Resident Evil',
-    overview: 'A pulse-pounding return to Raccoon City. An elite tactical unit investigates a catastrophic biological containment breach deep inside the subterranean Umbrella Hive facility.',
-    poster_path: '/wPL3Xf7bEa2j6qjV9B5lH6q1n2T.jpg',
-    backdrop_path: '/1CIaRYKf3zg2Xyce1CSfCMg2Vfw.jpg',
-    release_date: '2026-09-16',
-    vote_average: 8.1,
-    vote_count: 850,
-    popularity: 580.4,
-    genre_ids: [27, 28, 878],
-  },
-  {
-    id: 1204680,
-    title: 'Coyote vs. Acme',
-    overview: 'Wile E. Coyote takes the Acme Corporation to court after their defective products repeatedly fail him in his quest to catch the Road Runner, hiring a down-on-his-luck human billboard lawyer.',
-    poster_path: '/9bT5V9wZf8w3X3yR1n9B2L1vK.jpg',
-    backdrop_path: '/7GOW6jod9lLurW5utokAatxg7ql.jpg',
-    release_date: '2026-08-20',
-    vote_average: 7.6,
-    vote_count: 920,
-    popularity: 540.2,
-    genre_ids: [35, 16, 10751],
-  },
-  {
-    id: 1368337,
-    title: 'The Odyssey',
-    overview: 'Ten years after the fall of Troy, the Greek king Odysseus embarks on a treacherous, mythical journey across perilous seas to return home to Ithaca and reclaim his kingdom.',
-    poster_path: '/r2Q3q1L2V3n4P5m6K7l8W9j0A.jpg',
-    backdrop_path: '/RMXG8myu1aGlNUsRjtxzmpdMK0.jpg',
-    release_date: '2026-07-15',
-    vote_average: 8.0,
-    vote_count: 1100,
-    popularity: 383.2,
-    genre_ids: [12, 18, 36],
-  },
-]
+// High-res verified fallback movies when TMDB network request is delayed or offline
+const FALLBACK_HERO_MOVIES: Movie[] = MOCK_MOVIES.slice(0, 6)
 
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({
   movies,

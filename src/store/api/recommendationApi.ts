@@ -4,19 +4,33 @@ import type { RootState } from '../store'
 
 import { activeTasteProfile } from '../../components/TasteStudio/tasteClient'
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8004'
+const configuredBackend = import.meta.env.VITE_BACKEND_URL as string | undefined
+const isSecurePublicHost =
+  typeof window !== 'undefined' &&
+  window.location.protocol === 'https:' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1'
+
+const BACKEND_URL = configuredBackend || 'http://127.0.0.1:8004'
+
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: `${BACKEND_URL}/api/v1`,
+  prepareHeaders: (headers, { getState }) => {
+    const token = (getState() as RootState).user.accessToken
+    if (token) headers.set('Authorization', `Bearer ${token}`)
+    headers.set('X-CineAI-Profile', activeTasteProfile())
+    return headers
+  },
+})
 
 export const recommendationApi = createApi({
   reducerPath: 'recommendationApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: `${BACKEND_URL}/api/v1`,
-    prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as RootState).user.accessToken
-      if (token) headers.set('Authorization', `Bearer ${token}`)
-      headers.set('X-CineAI-Profile', activeTasteProfile())
-      return headers
-    },
-  }),
+  baseQuery: async (args, api, extraOptions) => {
+    if (isSecurePublicHost && !configuredBackend) {
+      return { error: { status: 'CUSTOM_ERROR', error: 'Static demo mode' } }
+    }
+    return rawBaseQuery(args, api, extraOptions)
+  },
   tagTypes: ['Recommendations'],
   endpoints: (builder) => ({
 

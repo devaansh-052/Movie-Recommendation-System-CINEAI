@@ -206,7 +206,7 @@ export const App: React.FC = () => {
     )
     // Filter for movies with high-res backdrop and valid title
     const filtered = pool.filter(m => m && m.backdrop_path && m.title && m.overview)
-    return filtered.slice(0, 8)
+    return filtered.length > 0 ? filtered.slice(0, 8) : MOCK_MOVIES.slice(0, 8)
   }, [t1.data, t2.data, np1.data])
 
   // ─── HOME ──────────────────────────────────────────────────────────
@@ -216,7 +216,7 @@ export const App: React.FC = () => {
       <div style={{ position: 'relative', zIndex: 1 }}>
         <HeroCarousel
           movies={latestHeroMovies}
-          isLoading={t1.isLoading && np1.isLoading}
+          isLoading={t1.isLoading && np1.isLoading && latestHeroMovies.length === 0}
         />
       </div>
 
