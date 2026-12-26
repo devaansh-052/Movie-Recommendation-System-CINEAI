@@ -1,0 +1,91 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ *  MovieGrid — Responsive Grid Layout
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.gridAuto {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+.grid4 { grid-template-columns: repeat(4, 1fr); }
+.grid5 { grid-template-columns: repeat(5, 1fr); }
+.grid6 { grid-template-columns: repeat(6, 1fr); }
+
+@media (max-width: 1100px) {
+  .grid5, .grid6 { grid-template-columns: repeat(4, 1fr); }
+  .gridAuto { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+}
+
+@media (max-width: 800px) {
+  .grid4, .grid5, .grid6 { grid-template-columns: repeat(3, 1fr); }
+  .gridAuto { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .gridAuto, .grid4, .grid5, .grid6 { grid-template-columns: repeat(2, 1fr); }
+  .grid { gap: var(--space-3); }
+}
+
+/* ─── Skeleton ─────────────────────────────────────────────────────────── */
+.skeletonCard {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  position: relative;
+}
+.skeletonCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.03) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeletonPoster { aspect-ratio: 2/3; background: var(--color-bg-tertiary); }
+
+.skeletonInfo {
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.skeletonLine {
+  height: 12px;
+  background: var(--color-bg-tertiary);
+  border-radius: 4px;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ─── Empty ────────────────────────────────────────────────────────────── */
+.empty {
+  padding: var(--space-16) var(--space-6);
+  text-align: center;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.emptyIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-bg-glass);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,342 @@
+@import './globals.css';
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ *  CineAI — App Layout & Page Styles
+ *  Streaming-platform layout with full-screen sections
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── App Shell ───────────────────────────────────────────────────────── */
+.appLayout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mainContainer {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  flex: 1;
+}
+
+/* ─── Page container (for content pages) ──────────────────────────────── */
+.pageContainer {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .pageContainer {
+    padding: 0 var(--space-4);
+  }
+}
+
+/* ─── Home Page Content (below hero) ──────────────────────────────────── */
+.homeContent {
+  background: transparent;
+  padding: var(--space-4) var(--space-8) var(--space-8);
+  position: relative;
+  z-index: 3;
+}
+
+@media (max-width: 768px) {
+  .homeContent {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+}
+
+/* ─── Row Section ─────────────────────────────────────────────────────── */
+.rowSection {
+  margin-bottom: var(--space-10);
+  position: relative;
+}
+
+.rowHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+  padding: 0 var(--space-1);
+}
+
+.rowTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowTitle {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rowTitleAccent {
+  color: var(--color-accent);
+}
+
+.rowSubtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  font-weight: 500;
+}
+
+.rowSeeAll {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+}
+
+.rowSeeAll:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-glass);
+}
+
+/* ─── Genre Pill Filters ──────────────────────────────────────────────── */
+.genreFilterRow {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-2) 0 var(--space-6);
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.genreFilterRow::-webkit-scrollbar { display: none; }
+
+.genreFilterBtn {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-glass);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+.genreFilterBtn:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-text-primary);
+  background: var(--color-bg-glass-hover);
+}
+.genreFilterBtnActive {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ─── Hero Override (full bleed) ──────────────────────────────────────── */
+.heroWrapper {
+  width: 100%;
+}
+
+/* ─── Skeleton loading animation ──────────────────────────────────────── */
+.skeleton {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  position: relative;
+  overflow: hidden;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ─── Back to Top Button ──────────────────────────────────────────────── */
+.backToTop {
+  position: fixed;
+  bottom: var(--space-8);
+  right: var(--space-8);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: var(--z-sticky);
+  box-shadow: var(--shadow-lg), 0 0 20px rgba(124, 92, 252, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: all var(--transition-base);
+  border: none;
+}
+.backToTop.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.backToTop:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl), 0 0 30px rgba(124, 92, 252, 0.3);
+}
+
+/* ─── Search Results Page ─────────────────────────────────────────────── */
+.searchPage {
+  padding: var(--space-8);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.searchPageTitle {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  margin-bottom: var(--space-6);
+  color: var(--color-text-primary);
+}
+
+.searchPageHighlight {
+  color: var(--color-accent);
+}
+
+/* ─── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .rowTitle {
+    font-size: var(--text-lg);
+  }
+  .homeContent {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+  .searchPage {
+    padding: var(--space-4);
+  }
+}
+
+/* ─── Platform dropdown animation ──────────────────────────────────── */
+@keyframes platformFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Genre Distribution (home page) ──────────────────────────────────── */
+.genreBreakdownBarChart {
+  margin-top: var(--space-10);
+  padding: var(--space-6) 0 var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.genreBreakdownTitle {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-4);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.genreSegmentedBar {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--color-bg-secondary);
+  width: 100%;
+  margin-bottom: var(--space-4);
+}
+
+.genreSegment { height: 100%; transition: width 0.5s ease; }
+.genreSegmentedBar .genreSegment:first-child { border-radius: 4px 0 0 4px; }
+.genreSegmentedBar .genreSegment:last-child { border-radius: 0 4px 4px 0; }
+
+.genreLegendsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.genreLegendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.genreLegendColor {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ─── Mood Selector ───────────────────────────────────────────────────── */
+.moodSelector {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+
+.moodCard {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: all var(--transition-base);
+  text-align: center;
+  user-select: none;
+}
+.moodCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-md), 0 0 20px rgba(124, 92, 252, 0.1);
+  background: var(--color-accent-light);
+}
+.moodCardActive {
+  border-color: var(--color-accent);
+  background: var(--color-accent-light);
+  box-shadow: 0 0 0 1px var(--color-accent), var(--shadow-sm);
+}
+.moodIcon { font-size: 28px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+.moodLabel { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-primary); }
+
+/* ─── Discover Layout ─────────────────────────────────────────────────── */
+.discoverLayout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .discoverLayout {
+    flex-direction: row;
+  }
+  .discoverLayout > *:first-child {
+    flex: 1;
+  }
+  .discoverLayout > *:last-child {
+    width: 380px;
+    flex-shrink: 0;
+  }
+}
