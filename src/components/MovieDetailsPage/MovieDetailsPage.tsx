@@ -22,6 +22,7 @@ import {
 } from '../../store/api/tmdbApi'
 import { useGetTmdbRecommendationsQuery, useRateMovieMutation } from '../../store/api/recommendationApi'
 import { MOCK_MOVIES } from '../../mockData'
+import { useLiveFeed } from '../../liveFeed'
 import { ImageWithFallback } from '../ImageWithFallback/ImageWithFallback'
 import { RecommendationRow, type RecommendationEntry } from '../RecommendationRow/RecommendationRow'
 import styles from './MovieDetailsPage.module.css'
@@ -78,7 +79,10 @@ export const MovieDetailsPage: React.FC = () => {
   const { data: genreData } = useGetGenresQuery()
   const [rateMovie] = useRateMovieMutation()
 
-  const mockMovie = selectedMovieId ? MOCK_MOVIES.find((entry) => entry.id === selectedMovieId) : undefined
+  const liveFeed = useLiveFeed()
+  const mockMovie = selectedMovieId
+    ? liveFeed.byId.get(selectedMovieId) || MOCK_MOVIES.find((entry) => entry.id === selectedMovieId)
+    : undefined
   const movie = apiMovie || mockMovie
   const isInWatchlist = movie ? watchlist.includes(movie.id) : false
   const rating = movie && Number(movie.vote_average) > 0 ? Number(movie.vote_average).toFixed(1) : null

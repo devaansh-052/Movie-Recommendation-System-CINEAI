@@ -29,7 +29,7 @@ import {
   useGetPersonalizedQuery,
   useGetBackendTrendingQuery,
 } from './store/api/recommendationApi'
-import { MOCK_MOVIES, MOCK_RECOMMENDATIONS } from './mockData'
+import { useLiveFeed } from './liveFeed'
 
 /*
  * Merge multiple TMDB result pages into one deduplicated array.
@@ -52,6 +52,7 @@ function mergePages(...pages: (readonly Movie[] | undefined)[]): Movie[] {
 export const App: React.FC = () => {
   const dispatch = useDispatch()
   const tasteProfile = useTasteProfile()
+  const liveFeed = useLiveFeed()
   const activeSection = useSelector((state: RootState) => state.ui.activeSection)
   const searchQuery = useSelector((state: RootState) => state.ui.searchQuery)
   const [showBackToTop, setShowBackToTop] = useState(false)
@@ -142,31 +143,34 @@ export const App: React.FC = () => {
   const thriller = useDiscoverMoviesQuery({ genreIds: [53], sortBy: 'popularity.desc' })
   const animation = useDiscoverMoviesQuery({ genreIds: [16], sortBy: 'popularity.desc' })
 
-  // ─── Merged data: 40-60 movies per row (with static demo fallback) ──
+  // ─── Merged data: 40-60 movies per row (with live-feed fallback) ──
   const trendingMovies = useMemo(() => {
     const merged = mergePages(t1.data?.results, t2.data?.results)
-    return merged.length > 0 ? merged : MOCK_MOVIES
-  }, [t1.data, t2.data])
+    return merged.length > 0 ? merged : liveFeed.trending
+  }, [t1.data, t2.data, liveFeed.trending])
   const nowPlayingMovies = useMemo(() => {
     const merged = mergePages(np1.data?.results, np2.data?.results, np3.data?.results)
-    return merged.length > 0 ? merged : MOCK_MOVIES.slice().reverse()
-  }, [np1.data, np2.data, np3.data])
+    return merged.length > 0 ? merged : liveFeed.nowPlaying
+  }, [np1.data, np2.data, np3.data, liveFeed.nowPlaying])
   const topRatedMovies = useMemo(() => {
     const merged = mergePages(tr1.data?.results, tr2.data?.results, tr3.data?.results)
-    return merged.length > 0 ? merged : [...MOCK_MOVIES].sort((a, b) => b.vote_average - a.vote_average)
-  }, [tr1.data, tr2.data, tr3.data])
+    return merged.length > 0 ? merged : liveFeed.topRated
+  }, [tr1.data, tr2.data, tr3.data, liveFeed.topRated])
   const popularMovies = useMemo(() => {
     const merged = mergePages(p1.data?.results, p2.data?.results, p3.data?.results)
-    return merged.length > 0 ? merged : MOCK_MOVIES
-  }, [p1.data, p2.data, p3.data])
+    return merged.length > 0 ? merged : liveFeed.popular
+  }, [p1.data, p2.data, p3.data, liveFeed.popular])
   const upcomingMovies = useMemo(() => {
     const merged = mergePages(up1.data?.results, up2.data?.results, up3.data?.results)
-    return merged.length > 0 ? merged : MOCK_MOVIES
-  }, [up1.data, up2.data, up3.data])
+    return merged.length > 0 ? merged : liveFeed.upcoming
+  }, [up1.data, up2.data, up3.data, liveFeed.upcoming])
 
   const byGenreFallback = useCallback(
-    (genreId: number) => MOCK_MOVIES.filter((m) => m.genre_ids?.includes(genreId)),
-    []
+    (genreId: number) =>
+      liveFeed.movies
+        .filter((m) => m.genre_ids?.includes(genreId))
+        .sort((a, b) => (b.release_date || '').localeCompare(a.release_date || '')),
+    [liveFeed.movies]
   )
 
   const actionMovies = action.data?.results?.length ? action.data.results : byGenreFallback(28)
@@ -185,14 +189,19 @@ export const App: React.FC = () => {
     if (searchResults?.results?.length) return searchResults.results
     if (!searchQuery.trim()) return []
     const q = searchQuery.toLowerCase()
-    return MOCK_MOVIES.filter(
+    return liveFeed.movies.filter(
       (m) => m.title.toLowerCase().includes(q) || m.overview.toLowerCase().includes(q)
     )
-  }, [searchResults, searchQuery])
+  }, [searchResults, searchQuery, liveFeed.movies])
 
-  // ─── Backend trending & personalized recs (with static demo fallback) ─
-  const effectivePersonalizedRecs = personalizedRecs?.length ? personalizedRecs : MOCK_RECOMMENDATIONS
-  const backendMovies = backendTrending?.length ? backendTrending : MOCK_MOVIES
+  // ─── Backend trending & personalized recs (with latest-release fallback) ─
+  const effectivePersonalizedRecs = personalizedRecs?.length ? personalizedRecs : liveFeed.recommendations
+  const backendMovies = useMemo(() => {
+    if (backendTrending?.length) return backendTrending
+    return [...liveFeed.nowPlaying, ...liveFeed.trending]
+      .filter((m, idx, arr) => arr.findIndex((x) => x.id === m.id) === idx)
+      .sort((a, b) => b.vote_average - a.vote_average)
+  }, [backendTrending, liveFeed.nowPlaying, liveFeed.trending])
 
   const handleBrowseDiscover = useCallback(() => dispatch(setActiveSection('discover')), [dispatch])
 
@@ -206,8 +215,8 @@ export const App: React.FC = () => {
     )
     // Filter for movies with high-res backdrop and valid title
     const filtered = pool.filter(m => m && m.backdrop_path && m.title && m.overview)
-    return filtered.length > 0 ? filtered.slice(0, 8) : MOCK_MOVIES.slice(0, 8)
-  }, [t1.data, t2.data, np1.data])
+    return filtered.length > 0 ? filtered.slice(0, 8) : liveFeed.hero
+  }, [t1.data, t2.data, np1.data, liveFeed.hero])
 
   // ─── HOME ──────────────────────────────────────────────────────────
   const renderHome = () => (

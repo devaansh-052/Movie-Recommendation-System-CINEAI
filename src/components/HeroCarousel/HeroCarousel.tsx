@@ -5,7 +5,7 @@ import type { Movie, RecommendationResult } from '../../types'
 import { toggleWatchlist } from '../../store/slices/userSlice'
 import { openMovieDetail } from '../../store/slices/uiSlice'
 import { getBackdropUrl, getPosterUrl, useGetTrendingQuery } from '../../store/api/tmdbApi'
-import { MOCK_MOVIES } from '../../mockData'
+import { MOCK_HERO_MOVIES } from '../../mockData'
 import type { RootState } from '../../store/store'
 import styles from './HeroCarousel.module.css'
 
@@ -49,7 +49,7 @@ const SPOTLIGHT_BADGES = [
 ]
 
 // High-res verified fallback movies when TMDB network request is delayed or offline
-const FALLBACK_HERO_MOVIES: Movie[] = MOCK_MOVIES.slice(0, 6)
+const FALLBACK_HERO_MOVIES: Movie[] = MOCK_HERO_MOVIES.slice(0, 8)
 
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({
   movies,

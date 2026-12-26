@@ -47,8 +47,8 @@ export interface CastMember {
 export interface MovieDetail extends Movie {
   cast: CastMember[]
   director: string
-  trailer_key?: string
-  trailer_name?: string
+  trailer_key?: string | null
+  trailer_name?: string | null
   similar: Movie[]
   reviews?: Review[]
 }
